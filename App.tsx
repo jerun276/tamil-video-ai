@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import { Alert, Image, ScrollView, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { AIService } from './lib/ai-service';
 import { storage, VideoProject, GeneratedScript } from './lib/storage';
 
@@ -424,19 +424,21 @@ export default function App() {
             marginBottom: 24,
             position: 'relative'
           }}>
-            {scene?.imagePath && scene.imagePath !== 'placeholder' ? (
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ color: '#9CA3AF', fontSize: 16, marginBottom: 8 }}>🖼️ Generated Image</Text>
-                <Text style={{ color: '#6B7280', textAlign: 'center', paddingHorizontal: 16, fontSize: 14 }}>
-                  {scene.imagePrompt}
-                </Text>
-              </View>
+            {scene?.imagePath && scene.imagePath !== 'placeholder' && !scene.imagePath.includes('via.placeholder.com') ? (
+              <Image 
+                source={{ uri: scene.imagePath }}
+                style={{ width: '100%', height: '100%' }}
+                resizeMode="cover"
+              />
             ) : (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#374151' }}>
-                <Text style={{ color: '#9CA3AF', fontSize: 16 }}>🎨 Image Preview</Text>
+                <Text style={{ color: '#9CA3AF', fontSize: 16 }}>🎨 {scene?.imagePath && !scene.imagePath.includes('via.placeholder.com') ? 'Loading Image...' : 'Image Preview'}</Text>
                 <Text style={{ color: '#6B7280', textAlign: 'center', marginTop: 8, paddingHorizontal: 16, fontSize: 14 }}>
                   {scene?.imagePrompt}
                 </Text>
+                {scene?.imagePath && scene.imagePath.includes('via.placeholder.com') && (
+                  <Text style={{ color: '#EF4444', fontSize: 12, marginTop: 4 }}>Using placeholder (API limit reached)</Text>
+                )}
               </View>
             )}
             

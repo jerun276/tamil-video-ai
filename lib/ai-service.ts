@@ -107,10 +107,10 @@ export class AIService {
   }
 
   static async generateImage(prompt: string): Promise<string> {
-    console.log('🎨 Generating image with SDXL...');
+    console.log('🎨 Generating image with Google Imagen-4...');
 
     try {
-      // Start generation
+      // Start generation with Google Imagen-4
       const response = await fetch('https://api.replicate.com/v1/predictions', {
         method: 'POST',
         headers: {
@@ -118,12 +118,11 @@ export class AIService {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          version: SDXL_MODEL_VERSION,
+          version: "google/imagen-4",
           input: {
             prompt: prompt,
-            width: 720,
-            height: 1280, // 9:16 aspect ratio for mobile video
-            num_inference_steps: 4 // Fast generation
+            aspect_ratio: "9:16", // Mobile video format
+            safety_filter_level: "block_medium_and_above"
           }
         })
       });
@@ -137,7 +136,7 @@ export class AIService {
       // Poll for completion
       let result = prediction;
       while (result.status !== 'succeeded' && result.status !== 'failed') {
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        await new Promise(resolve => setTimeout(resolve, 3000)); // Imagen-4 may take longer
 
         const statusResponse = await fetch(result.urls.get, {
           headers: { 'Authorization': `Token ${REPLICATE_API_TOKEN}` }
@@ -146,13 +145,24 @@ export class AIService {
       }
 
       if (result.status === 'failed') {
-        throw new Error('Image generation failed');
+        throw new Error('Imagen-4 generation failed');
       }
 
-      console.log('✅ Image generated successfully');
-      return result.output[0]; // Return image URL
+      console.log('✅ Imagen-4 image generated successfully');
+      console.log('📋 Imagen-4 output:', result.output);
+      
+      // Handle different Imagen-4 output formats
+      if (Array.isArray(result.output)) {
+        return result.output[0]; // Return first image URL if array
+      } else if (typeof result.output === 'string') {
+        return result.output; // Return direct URL if string
+      } else if (result.output && result.output.url) {
+        return result.output.url; // Return URL property if object
+      } else {
+        throw new Error('Unexpected Imagen-4 output format');
+      }
     } catch (error) {
-      console.error('❌ Image generation failed:', error);
+      console.error('❌ Imagen-4 generation failed:', error);
       console.log('🔄 Using placeholder image...');
 
       // Return a placeholder for demo purposes
